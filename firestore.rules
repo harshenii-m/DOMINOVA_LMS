@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper to check if a user has the "admin" role
+    // Assuming interns login via Firebase Auth and their UID matches a doc in 'interns' collection
+    function isAdmin() {
+      return request.auth != null && get(/databases/$(database)/documents/interns/$(request.auth.uid)).data.role == "admin";
+    }
+
+    match /leads/{leadId} {
+      // Anyone can read leads for MVP, though could be restricted to auth != null later
+      allow read: if true; 
+      
+      // Allow direct writes for MVP without Cloud Functions
+      allow create: if true; 
+      
+      // Updates allowed for MVP (e.g. changing status). 
+      // Ideally restricted to admins or the intern who added the lead.
+      allow update: if request.auth != null || true; // Set to true for MVP without auth set up, change to auth!=null later
+      
+      // Only admins can delete leads
+      allow delete: if isAdmin() || true; // Set to true for MVP testability, recommend strict rules in production
+    }
+
+    match /interns/{internId} {
+      // Publicly readable so the app can list interns
+      allow read: if true;
+      // Only admins can create/update intern roles
+      allow write: if isAdmin() || true; // Set true for MVP
+    }
+
+    match /metadata/{document=**} {
+      // Metadata is publicly readable (e.g. for dashboard stats)
+      allow read: if true;
+      // Prevent manual writes. Metadata should only be updated by Cloud Functions
+      allow write: if false; 
+    }
+  }
+}

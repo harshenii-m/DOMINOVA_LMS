@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dominova LMS - Lead Tracking</title>
+  <link rel="stylesheet" href="index.css">
+  <style>
+    .hidden {
+      display: none !important;
+    }
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 900px) {
+      .grid-layout {
+        grid-template-columns: 1fr 2fr;
+      }
+      .grid-layout.admin-mode {
+        grid-template-columns: 1fr;
+      }
+    }
+    .leaderboard-table th {
+      color: var(--accent);
+    }
+    .admin-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .admin-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .admin-btn.logged-in {
+      background: rgba(247, 49, 100, 0.2);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .admin-btn.logged-in:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">
+      DOMINOVA <span>LMS</span>
+    </div>
+    <div class="user-profile">
+      <button class="admin-btn" id="adminLoginBtn">Admin Login</button>
+    </div>
+  </header>
+
+  <main class="grid-layout">
+    
+    <!-- LEFT COLUMN -->
+    <div>
+      <section class="glass-panel" id="addLeadSection">
+        <h2>Add New Lead</h2>
+        <form id="addLeadForm">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" required placeholder="Jane Doe">
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" required placeholder="+91 9876543210">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required placeholder="jane@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="linkedin">LinkedIn URL</label>
+            <input type="url" id="linkedin" required placeholder="https://linkedin.com/in/janedoe">
+          </div>
+
+          <div class="form-group">
+            <label for="college">College / University</label>
+            <input type="text" id="college" required placeholder="XYZ Institute of Technology">
+          </div>
+
+          <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department" required>
+              <option value="" disabled selected>Select Department</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" rows="3" placeholder="Additional details..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="leadDate">Date Added (dd-mm-yyyy)</label>
+            <input type="date" id="leadDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="internName">Your Name (Intern)</label>
+            <select id="internName" required>
+              <option value="" disabled selected>Select Your Name</option>
+              <option value="Deepak">Deepak</option>
+              <option value="Madhan">Madhan</option>
+              <option value="Saranya">Saranya</option>
+              <option value="Bhavatharani">Bhavatharani</option>
+              <option value="Harshenii">Harshenii</option>
+              <option value="Nandhini">Nandhini</option>
+              <option value="Vaishnavi">Vaishnavi</option>
+              <option value="Abinaya">Abinaya</option>
+              <option value="DX-01">DX-01</option>
+              <option value="DX-02">DX-02</option>
+              <option value="DX-03">DX-03</option>
+              <option value="DX-04">DX-04</option>
+              <option value="DX-05">DX-05</option>
+              <option value="DX-06">DX-06</option>
+              <option value="DX-07">DX-07</option>
+              <option value="DX-08">DX-08</option>
+              <option value="DX-09">DX-09</option>
+              <option value="DX-10">DX-10</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn" id="submitBtn">Submit Lead</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <section class="glass-panel">
+        
+        <h2>Intern Leaderboard</h2>
+        <div class="table-container" style="margin-bottom: 2rem;">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Intern Name</th>
+                <th>Total Leads Added</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr><td colspan="2" style="text-align: center;">Loading data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>All Leads Database</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>College</th>
+                <th>LinkedIn</th>
+                <th>Added By</th>
+                <th>Status</th>
+                <th id="actionsHeader" class="hidden">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+              <tr><td colspan="7" style="text-align: center;">Loading leads...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Lead Details Modal -->
+  <div id="leadModal" class="modal-overlay hidden">
+    <div class="glass-panel modal-content">
+      <h2 style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0;">
+        <span id="modalTitle">Lead Details</span>
+        <button onclick="closeModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.8rem; cursor:pointer; line-height:1;">&times;</button>
+      </h2>
+      <div id="modalBody" style="margin-top: 1.5rem;"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, getDocs, onSnapshot, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbnDEUx8WSZUwXfUcEa2P5iSY3-INmBsk",
+      authDomain: "dominovalms.firebaseapp.com",
+      projectId: "dominovalms",
+      storageBucket: "dominovalms.firebasestorage.app",
+      messagingSenderId: "976941461970",
+      appId: "1:976941461970:web:1a463faa74e70804d3180b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Modal Logic
+    window.closeModal = () => {
+      document.getElementById('leadModal').classList.add('hidden');
+    };
+
+    window.showLeadModal = (encodedLead) => {
+      const lead = JSON.parse(decodeURIComponent(encodedLead));
+      const body = document.getElementById('modalBody');
+      let dateObj = lead.created_at?.toDate ? lead.created_at.toDate() : (lead.created_at ? new Date(lead.created_at) : null);
+      let dateDisplay = 'N/A';
+      if (dateObj) {
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        dateDisplay = `${d}-${m}-${dateObj.getFullYear()}`;
+      }
+      
+      body.innerHTML = `
+        <div class="modal-field"><span>Full Name</span><strong>${lead.name || 'N/A'}</strong></div>
+        <div class="modal-field"><span>Phone Number</span><strong>${lead.phone || 'N/A'}</strong></div>
+        <div class="modal-field"><span>Email Address</span><strong>${lead.email || 'N/A'}</strong></div>
+        <div class="modal-field"><span>College / University</span><strong>${lead.college || 'N/A'}</strong></div>
+        <div class="modal-field"><span>Department</span><strong>${lead.department || 'N/A'}</strong></div>
+        <div class="modal-field"><span>LinkedIn Profile</span><strong><a href="${lead.linkedin_url || '#'}" target="_blank" style="color:var(--accent);">${lead.linkedin_url || 'N/A'}</a></strong></div>
+        <div class="modal-field"><span>Notes</span><strong>${lead.notes || 'No notes provided.'}</strong></div>
+        <div class="modal-field" style="display:flex; justify-content:space-between; border-bottom:none; margin-bottom:0;">
+          <div><span>Added By</span><strong>${lead.added_by || 'Unknown'}</strong></div>
+          <div><span>Date Added</span><strong>${dateDisplay}</strong></div>
+        </div>
+      `;
+      document.getElementById('leadModal').classList.remove('hidden');
+    };
+
+    // Admin State Management
+    let isAdmin = localStorage.getItem('isAdmin') === 'true';
+
+    const adminBtn = document.getElementById('adminLoginBtn');
+    const actionsHeader = document.getElementById('actionsHeader');
+    const addLeadSection = document.getElementById('addLeadSection');
+    const mainContainer = document.querySelector('.grid-layout');
+
+    function updateAdminUI() {
+      if (isAdmin) {
+        adminBtn.innerText = "Exit Admin Mode";
+        adminBtn.classList.add('logged-in');
+        actionsHeader.classList.remove('hidden');
+        addLeadSection.classList.add('hidden');
+        mainContainer.classList.add('admin-mode');
+      } else {
+        adminBtn.innerText = "Admin Login";
+        adminBtn.classList.remove('logged-in');
+        actionsHeader.classList.add('hidden');
+        addLeadSection.classList.remove('hidden');
+        mainContainer.classList.remove('admin-mode');
+      }
+    }
+    updateAdminUI(); // Initial call
+
+    adminBtn.addEventListener('click', () => {
+      if (isAdmin) {
+        isAdmin = false;
+        localStorage.setItem('isAdmin', 'false');
+        window.location.reload();
+      } else {
+        const pass = prompt('Enter Admin Password:');
+        if (pass === 'dominova') {
+          isAdmin = true;
+          localStorage.setItem('isAdmin', 'true');
+          window.location.reload();
+        } else if (pass !== null) {
+          showToast('Incorrect Password', true);
+        }
+      }
+    });
+
+    // Global Action Handlers (Edit/Delete)
+    window.updateLeadStatus = async (id, newStatus) => {
+      if (!isAdmin) return;
+      try {
+        await updateDoc(doc(db, "leads", id), { status: newStatus });
+        showToast('Lead status updated!');
+      } catch (err) {
+        showToast('Error updating status', true);
+      }
+    };
+
+    window.deleteLead = async (id) => {
+      if (!isAdmin) return;
+      if (confirm('Are you sure you want to delete this lead?')) {
+        try {
+          await deleteDoc(doc(db, "leads", id));
+          showToast('Lead deleted!');
+        } catch (err) {
+          showToast('Error deleting lead', true);
+        }
+      }
+    };
+
+    // Real-time Database Rendering
+    const leadsRef = collection(db, "leads");
+    
+    onSnapshot(query(leadsRef, orderBy("created_at", "desc")), (snapshot) => {
+      const tbody = document.getElementById('leadsTableBody');
+      const lbBody = document.getElementById('leaderboardBody');
+      
+      tbody.innerHTML = '';
+      if (snapshot.empty) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">No leads found in database.</td></tr>`;
+      }
+
+      const internStats = {};
+      const todayStr = new Date().toDateString();
+
+      snapshot.forEach((doc) => {
+        const lead = doc.data();
+        const addedBy = lead.added_by || 'Unknown';
+        
+        // Calculate Leaderboard Stats
+        if (!internStats[addedBy]) {
+          internStats[addedBy] = { name: addedBy, total: 0, today: 0 };
+        }
+        internStats[addedBy].total += 1;
+        if (lead.created_at) {
+           const leadDate = lead.created_at.toDate ? lead.created_at.toDate().toDateString() : new Date(lead.created_at).toDateString();
+           if (leadDate === todayStr) internStats[addedBy].today += 1;
+        }
+
+        // Render Table Row
+        const tr = document.createElement('tr');
+        
+        let statusDisplay;
+        let actionDisplay = '';
+
+        if (isAdmin) {
+          statusDisplay = `
+            <select onchange="updateLeadStatus('${doc.id}', this.value)" style="padding: 0.3rem; border-radius: 4px; background: #222; color: #fff; border: 1px solid var(--border-color);">
+              <option value="New" ${lead.status === 'New' || !lead.status ? 'selected' : ''}>New</option>
+              <option value="Contacted" ${lead.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
+              <option value="Converted" ${lead.status === 'Converted' ? 'selected' : ''}>Converted</option>
+            </select>
+          `;
+          actionDisplay = `
+            <td>
+              <button onclick="deleteLead('${doc.id}')" style="background: var(--danger); color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Delete</button>
+            </td>
+          `;
+        } else {
+          let badgeClass = "status-new";
+          if (lead.status === "Contacted") badgeClass = "status-contacted";
+          else if (lead.status === "Converted") badgeClass = "status-converted";
+          statusDisplay = `<span class="status-badge ${badgeClass}">${lead.status || 'New'}</span>`;
+          actionDisplay = `<td class="hidden"></td>`;
+        }
+
+
+
+        const encodedLead = encodeURIComponent(JSON.stringify(lead));
+        tr.innerHTML = `
+          <td onclick="showLeadModal('${encodedLead}')" style="cursor:pointer; color:var(--accent); text-decoration:underline; font-weight:600;">${lead.name || 'N/A'}</td>
+          <td>${lead.phone || 'N/A'}</td>
+          <td>${lead.college || 'N/A'}</td>
+          <td><a href="${lead.linkedin_url || '#'}" target="_blank" style="color:var(--accent);">Link</a></td>
+          <td>${addedBy}</td>
+          <td>${statusDisplay}</td>
+          ${actionDisplay}
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Render Leaderboard
+      const sortedInterns = Object.values(internStats).sort((a, b) => b.total - a.total);
+      lbBody.innerHTML = '';
+      
+      if(sortedInterns.length === 0) {
+         lbBody.innerHTML = `<tr><td colspan="2" style="text-align: center;">No data available</td></tr>`;
+      }
+
+      sortedInterns.forEach((stat) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:bold;">${stat.name}</td>
+          <td>${stat.total}</td>
+        `;
+        lbBody.appendChild(tr);
+      });
+    });
+
+    // Handle Form Submission
+    document.getElementById('addLeadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.innerText = 'Saving...';
+      btn.disabled = true;
+
+      const phone = document.getElementById('phone').value;
+      const linkedin = document.getElementById('linkedin').value;
+
+      try {
+        const q = query(leadsRef, where("phone", "==", phone));
+        const duplicateCheck = await getDocs(q);
+        
+        if (!duplicateCheck.empty) {
+          showToast('Error: Lead already exists with this phone number!', true);
+          btn.innerText = 'Submit Lead';
+          btn.disabled = false;
+          return;
+        }
+
+        const dateInput = document.getElementById('leadDate').value;
+        let parsedDate = new Date();
+        if (dateInput) {
+           const [year, month, day] = dateInput.split('-');
+           parsedDate = new Date(year, month - 1, day);
+        }
+
+        await addDoc(leadsRef, {
+          name: document.getElementById('name').value,
+          phone: phone,
+          email: document.getElementById('email').value,
+          linkedin_url: linkedin,
+          college: document.getElementById('college').value,
+          department: document.getElementById('department').value,
+          notes: document.getElementById('notes').value,
+          added_by: document.getElementById('internName').value,
+          status: 'New',
+          created_at: parsedDate
+        });
+
+        showToast('Lead saved directly to Firebase!');
+        e.target.reset();
+      } catch (error) {
+        console.error("Firebase Error:", error);
+        showToast('Error saving data. Check permissions.', true);
+      } finally {
+        btn.innerText = 'Submit Lead';
+        btn.disabled = false;
+      }
+    });
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.classList.toggle('error', isError);
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+
+</html>
